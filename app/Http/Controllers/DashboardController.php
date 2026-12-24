@@ -57,7 +57,15 @@ class DashboardController
             });
         }
 
-        if ($status !== 'semua') { $query->where('attendances.status', $status); }
+        if ($status !== 'semua') {
+            // 'pulang_cepat' tersimpan di kolom terpisah (status_pulang), bukan di
+            // kolom status (yang menyimpan status kedatangan: hadir/terlambat).
+            if ($status === 'pulang_cepat') {
+                $query->where('attendances.status_pulang', 'pulang_cepat');
+            } else {
+                $query->where('attendances.status', $status);
+            }
+        }
 
         return $query->orderBy('attendances.waktu_absen', 'desc');
     }

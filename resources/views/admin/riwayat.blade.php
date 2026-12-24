@@ -16,47 +16,82 @@
     <div style="background: white; border-radius: 32px; border: 1px solid rgba(192, 201, 193, 0.20); box-shadow: 0px 4px 12px rgba(45, 90, 67, 0.08); overflow: hidden; display: flex; flex-direction: column;">
         
         <div style="background: #E5EEFF; border-bottom: 1px solid rgba(192, 201, 193, 0.30); display: flex;">
-            <div style="width: 67px; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600;">NO</div>
-            <div style="flex: 2; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600;">NIP / NAMA</div>
-            <div style="flex: 2; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600;">WAKTU ABSEN</div>
-            <div style="flex: 1.5; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600;">STATUS</div>
-            <div style="flex: 2; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600;">KOORDINAT</div>
-            <div style="flex: 1; padding: 20px 24px; color: #0B1C30; font-size: 12px; font-weight: 600; text-align: center;">FOTO</div>
+            <div style="width: 67px; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">NO</div>
+            <div style="flex: 1.8; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">NIP / NAMA</div>
+            <div style="flex: 1.6; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">WAKTU MASUK</div>
+            <div style="flex: 1.6; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">WAKTU PULANG</div>
+            <div style="flex: 1.4; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">STATUS MASUK</div>
+            <div style="flex: 1.4; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">STATUS PULANG</div>
+            <div style="flex: 1.6; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600;">KOORDINAT</div>
+            <div style="flex: 1; padding: 20px 16px; color: #0B1C30; font-size: 12px; font-weight: 600; text-align: center;">FOTO</div>
         </div>
 
         <div style="display: flex; flex-direction: column;">
             @forelse($attendances as $index => $absen)
                 @php
-                    $bgStatus = str_contains(strtolower($absen->status), 'hadir') ? 'rgba(188, 238, 207, 0.30)' : (str_contains(strtolower($absen->status), 'terlambat') ? 'rgba(255, 222, 161, 0.30)' : 'rgba(255, 218, 214, 0.40)');
-                    $borderStatus = str_contains(strtolower($absen->status), 'hadir') ? '#BCEECF' : (str_contains(strtolower($absen->status), 'terlambat') ? '#FFDEA1' : '#FFDAD6');
-                    $textStatus = str_contains(strtolower($absen->status), 'hadir') ? '#14422D' : (str_contains(strtolower($absen->status), 'terlambat') ? '#7A5900' : '#BA1A1A');
+                    // --- Status MASUK (hadir / terlambat) ---
+                    $s = strtolower($absen->status);
+                    $bgStatus     = str_contains($s, 'hadir') ? 'rgba(188, 238, 207, 0.30)' : (str_contains($s, 'terlambat') ? 'rgba(255, 222, 161, 0.30)' : 'rgba(255, 218, 214, 0.40)');
+                    $borderStatus = str_contains($s, 'hadir') ? '#BCEECF' : (str_contains($s, 'terlambat') ? '#FFDEA1' : '#FFDAD6');
+                    $textStatus   = str_contains($s, 'hadir') ? '#14422D' : (str_contains($s, 'terlambat') ? '#7A5900' : '#BA1A1A');
+
+                    // --- Status PULANG (pulang cepat / pulang / belum pulang) ---
+                    $sp = $absen->status_pulang ?? null;
+                    if ($sp === 'pulang_cepat') {
+                        $bgPulang = 'rgba(255, 222, 161, 0.30)'; $borderPulang = '#FFDEA1'; $textPulang = '#7A5900'; $labelPulang = 'Pulang Cepat';
+                    } elseif ($absen->waktu_pulang) {
+                        // Sudah absen pulang & tidak ditandai cepat -> pulang tepat waktu.
+                        $bgPulang = 'rgba(188, 238, 207, 0.30)'; $borderPulang = '#BCEECF'; $textPulang = '#14422D'; $labelPulang = 'Pulang';
+                    } else {
+                        $bgPulang = 'rgba(226, 232, 240, 0.50)'; $borderPulang = '#C0C9C1'; $textPulang = '#6B7280'; $labelPulang = 'Belum Pulang';
+                    }
                 @endphp
                 <div class="table-row" style="border-top: 1px solid rgba(192, 201, 193, 0.10); display: flex; align-items: center; padding: 12px 0;">
                     <!-- Angka Nomor Mengikuti Halaman (Misal: Hal 2 mulai dari 11) -->
-                    <div style="width: 67px; padding: 0 24px; color: #414943; font-size: 16px;">{{ $attendances->firstItem() + $index }}</div>
-                    
-                    <div style="flex: 2; padding: 0 24px;">
+                    <div style="width: 67px; padding: 0 16px; color: #414943; font-size: 16px;">{{ $attendances->firstItem() + $index }}</div>
+
+                    <div style="flex: 1.8; padding: 0 16px;">
                         <div style="color: #2563EB; font-size: 16px; font-weight: 700;">{{ $absen->employee_nip }}</div>
                         <div style="color: #6B7280; font-size: 13px;">{{ $absen->employee_nama }}</div>
                     </div>
-                    
-                    <div style="flex: 2; padding: 0 24px;">
-                        <div style="color: #0B1C30; font-size: 16px;">{{ \Carbon\Carbon::parse($absen->waktu_absen)->translatedFormat('d M Y') }}</div>
+
+                    <!-- WAKTU MASUK -->
+                    <div style="flex: 1.6; padding: 0 16px;">
+                        <div style="color: #0B1C30; font-size: 15px;">{{ \Carbon\Carbon::parse($absen->waktu_absen)->translatedFormat('d M Y') }}</div>
                         <div style="color: #414943; font-size: 14px;">{{ \Carbon\Carbon::parse($absen->waktu_absen)->format('H:i:s') }} WIB</div>
                     </div>
-                    
-                    <div style="flex: 1.5; padding: 0 24px;">
+
+                    <!-- WAKTU PULANG -->
+                    <div style="flex: 1.6; padding: 0 16px;">
+                        @if($absen->waktu_pulang)
+                            <div style="color: #0B1C30; font-size: 15px;">{{ \Carbon\Carbon::parse($absen->waktu_pulang)->translatedFormat('d M Y') }}</div>
+                            <div style="color: #414943; font-size: 14px;">{{ \Carbon\Carbon::parse($absen->waktu_pulang)->format('H:i:s') }} WIB</div>
+                        @else
+                            <div style="color: #9CA3AF; font-size: 14px; font-style: italic;">Belum absen pulang</div>
+                        @endif
+                    </div>
+
+                    <!-- STATUS MASUK -->
+                    <div style="flex: 1.4; padding: 0 16px;">
                         <div style="display: inline-flex; padding: 6px 12px; background: {{ $bgStatus }}; border-radius: 9999px; border: 1px solid {{ $borderStatus }}; align-items: center; gap: 6px;">
                             <div style="width: 10px; height: 10px; background: {{ $textStatus }}; border-radius: 50%;"></div>
                             <div style="color: {{ $textStatus }}; font-size: 12px; font-weight: 700;">{{ ucfirst($absen->status) }}</div>
                         </div>
                     </div>
-                    
-                    <div style="flex: 2; padding: 0 24px;">
+
+                    <!-- STATUS PULANG -->
+                    <div style="flex: 1.4; padding: 0 16px;">
+                        <div style="display: inline-flex; padding: 6px 12px; background: {{ $bgPulang }}; border-radius: 9999px; border: 1px solid {{ $borderPulang }}; align-items: center; gap: 6px;">
+                            <div style="width: 10px; height: 10px; background: {{ $textPulang }}; border-radius: 50%;"></div>
+                            <div style="color: {{ $textPulang }}; font-size: 12px; font-weight: 700;">{{ $labelPulang }}</div>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1.6; padding: 0 16px;">
                         <div style="padding: 6px 8px; background: #EFF4FF; border-radius: 4px; color: #304D3D; font-size: 12px; font-family: monospace;">{{ $absen->latitude ?? '-' }}<br/>{{ $absen->longitude ?? '-' }}</div>
                     </div>
-                    
-                    <div style="flex: 1; padding: 0 24px; display: flex; justify-content: center;">
+
+                    <div style="flex: 1; padding: 0 16px; display: flex; justify-content: center;">
                         <div style="width: 48px; height: 48px; border-radius: 8px; border: 2px solid {{ $borderStatus }}; overflow: hidden;">
                             @if($absen->foto_bukti)
                                 @php $fotoUrl = route('admin.attendances.photo', ['id' => $absen->id, 'type' => 'masuk']); @endphp

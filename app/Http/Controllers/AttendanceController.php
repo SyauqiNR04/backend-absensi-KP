@@ -174,7 +174,7 @@ class AttendanceController extends Controller
             return $this->absenMasuk($employee, $waktuSekarang, $lat, $lon, $jarak, $fotoPath, $setting, $evidence);
         }
 
-        return $this->absenPulang($absenHariIni, $waktuSekarang, $lat, $lon, $jarak, $fotoPath, $evidence);
+        return $this->absenPulang($absenHariIni, $waktuSekarang, $lat, $lon, $jarak, $fotoPath, $setting, $evidence);
     }
 
     private function absenMasuk(
@@ -230,10 +230,21 @@ class AttendanceController extends Controller
         float $lon,
         float $jarak,
         string $fotoPath,
+        Setting $setting,
         array $evidence,
     ): JsonResponse {
+        // Pulang sebelum jam pulang kantor ditandai 'pulang_cepat'. Jam pulang
+        // di-parse pada tanggal absen (bukan hari ini) agar tetap benar meski
+        // karyawan lupa absen pulang lalu melakukannya keesokan harinya.
+        $jamPulang = Carbon::parse(
+            $absenHariIni->waktu_absen->toDateString() . ' ' . $setting->jam_pulang,
+            'Asia/Jakarta',
+        );
+        $statusPulang = $waktuSekarang->lt($jamPulang) ? 'pulang_cepat' : 'tepat_waktu';
+
         $absenHariIni->update([
             'waktu_pulang'     => $waktuSekarang,
+            'status_pulang'    => $statusPulang,
             'foto_pulang'      => $fotoPath,
             'latitude_pulang'  => $lat,
             'longitude_pulang' => $lon,
@@ -247,16 +258,24 @@ class AttendanceController extends Controller
 
         AuditLog::record('attendance.checkout', [
             'employee_id' => $absenHariIni->employee_id,
-            'severity'    => 'info',
-            'context'     => ['menit_kerja' => $menitKerja, 'jarak_meter' => round($jarak)],
+            'severity'    => $statusPulang === 'pulang_cepat' ? 'warning' : 'info',
+            'context'     => [
+                'menit_kerja'   => $menitKerja,
+                'jarak_meter'   => round($jarak),
+                'status_pulang' => $statusPulang,
+            ],
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Absen pulang berhasil direkam!',
+            'message' => $statusPulang === 'pulang_cepat'
+                ? 'Absen pulang direkam. Tercatat PULANG LEBIH CEPAT (sebelum jam pulang kantor).'
+                : 'Absen pulang berhasil direkam!',
             'data' => [
                 'type'              => 'pulang',
                 'waktu'             => $waktuSekarang->format('H:i:s') . ' WIB',
+                'status_pulang'     => $statusPulang,
+                'pulang_cepat'      => $statusPulang === 'pulang_cepat',
                 'jarak_meter'       => round($jarak),
                 'total_menit_kerja' => $menitKerja,
                 'total_jam_kerja'   => sprintf('%dh %02dm', $jamKerja, $sisaMenit),
@@ -301,14 +320,17 @@ class AttendanceController extends Controller
     {
         $employee = request()->user();
 
-        if (! $employee->foto_referensi || ! Storage::disk('local')->exists($employee->foto_referensi)) {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        if (! $employee->foto_referensi || ! $disk->exists($employee->foto_referensi)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Foto referensi belum diset oleh admin.',
             ], 404);
         }
 
-        return Storage::disk('local')->response($employee->foto_referensi, null, [
+        return $disk->response($employee->foto_referensi, null, [
             'Cache-Control' => 'no-store',
         ]);
     }
@@ -344,14 +366,17 @@ class AttendanceController extends Controller
         // Satu baris absensi memuat dua event; fotonya di kolom berbeda.
         $path = $absen?->{$type === 'pulang' ? 'foto_pulang' : 'foto_bukti'};
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        if (! $path || ! $disk->exists($path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Foto absensi tidak ditemukan.',
             ], 404);
         }
 
-        return Storage::disk('local')->response($path, null, [
+        return $disk->response($path, null, [
             'Cache-Control' => 'no-store',
         ]);
     }
