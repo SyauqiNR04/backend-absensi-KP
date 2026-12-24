@@ -46,6 +46,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/employees/{id}/photo', [AdminEmployeeController::class, 'deletePhoto'])
         ->name('admin.employees.photo.destroy');
     
+    // 5. Tinjauan bukti verifikasi wajah (absensi yang ditandai janggal)
+    Route::get('/admin/verifikasi', [AdminVerificationController::class, 'index'])
+        ->name('admin.verifikasi');
+    Route::get('/admin/verifikasi/{evidence}/photo', [AdminVerificationController::class, 'photo'])
+        ->name('admin.verifikasi.photo');
+
     // Foto absensi untuk halaman Riwayat. Berkasnya di disk privat sehingga
     // tidak bisa ditautkan lewat asset('storage/...').
     Route::get('/admin/attendances/{id}/photo/{type}', [AdminVerificationController::class, 'attendancePhoto'])
