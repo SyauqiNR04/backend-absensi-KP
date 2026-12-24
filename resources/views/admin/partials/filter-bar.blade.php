@@ -1,4 +1,4 @@
-<form method="GET" action="{{ route('admin.dashboard') }}" style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+<form method="GET" action="{{ url()->current() }}" style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
     
     <div style="display: flex; justify-content: flex-end; align-items: flex-end; gap: 16px;">
         <div style="padding: 16px 31px; background: #D3E4FE; border-radius: 16px; border: 1px solid rgba(192, 201, 193, 0.20); display: flex; flex-direction: column; align-items: center;">
@@ -30,6 +30,7 @@
             <option value="semua" {{ $status == 'semua' ? 'selected' : '' }}>Semua Status</option>
             <option value="hadir" {{ $status == 'hadir' ? 'selected' : '' }}>🟢 Hadir / On-Time</option>
             <option value="terlambat" {{ $status == 'terlambat' ? 'selected' : '' }}>🟡 Terlambat</option>
+            <option value="pulang_cepat" {{ $status == 'pulang_cepat' ? 'selected' : '' }}>🟠 Pulang Cepat</option>
             <option value="izin" {{ $status == 'izin' ? 'selected' : '' }}>🔵 Izin</option>
             <option value="alpha" {{ $status == 'alpha' ? 'selected' : '' }}>🔴 Alpha / Absen</option>
         </select>
@@ -48,7 +49,7 @@
         </button>
         
         @if($search || $status != 'semua' || $periode != 'harian')
-            <a href="{{ route('admin.dashboard') }}" style="color: #BA1A1A; font-size: 14px; text-decoration: underline; margin-left: 8px;">Reset</a>
+            <a href="{{ url()->current() }}" style="color: #BA1A1A; font-size: 14px; text-decoration: underline; margin-left: 8px;">Reset</a>
         @endif
     </div>
 </form>

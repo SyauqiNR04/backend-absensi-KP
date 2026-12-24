@@ -53,9 +53,7 @@
             </button>
         </form>
 
-        <div style="margin-top: 32px; text-align: center; color: #6B7280; font-size: 12px;">
-            Akses sistem ini dilindungi secara ketat.<br>Enterprise License v2.4.0
-        </div>
+
     </div>
 
 </body>

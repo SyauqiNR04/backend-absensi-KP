@@ -67,19 +67,27 @@
         <div style="color: {{ request()->is('admin/employees*') ? '#14422D' : '#414943' }}; font-size: 12px; font-weight: 600;">Manage Employees</div>
       </a>
 
+
+
+      {{-- Jumlah temuan ditampilkan di sini: bukti yang tidak pernah dibuka
+           sama saja dengan tidak dikumpulkan, jadi angkanya perlu terlihat
+           tanpa admin harus membuka halamannya lebih dulu. --}}
+      @php $jumlahDitandai = \App\Models\AttendanceEvidence::where('is_flagged', true)->count(); @endphp
+      <a href="/admin/verifikasi" class="btn-hover" style="padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 16px; {{ request()->is('admin/verifikasi*') ? 'background: rgba(253, 199, 78, 0.15); border-left: 4px solid #F4BE47;' : '' }}">
+        <div style="width: 18px; height: 18px; background: {{ request()->is('admin/verifikasi*') ? '#14422D' : '#414943' }}; border-radius: 4px;"></div>
+        <div style="color: {{ request()->is('admin/verifikasi*') ? '#14422D' : '#414943' }}; font-size: 12px; font-weight: 600;">Verifikasi Wajah</div>
+        @if($jumlahDitandai > 0)
+          <div style="margin-left: auto; min-width: 20px; padding: 2px 7px; background: #BA1A1A; border-radius: 9999px; color: white; font-size: 11px; font-weight: 700; text-align: center;">{{ $jumlahDitandai }}</div>
+        @endif
+      </a>
+
       <a href="/admin/geofence" class="btn-hover" style="padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 16px; {{ request()->is('admin/geofence') ? 'background: rgba(253, 199, 78, 0.15); border-left: 4px solid #F4BE47;' : '' }}">
         <div style="width: 18px; height: 18px; background: {{ request()->is('admin/geofence') ? '#14422D' : '#414943' }}; border-radius: 4px;"></div>
         <div style="color: {{ request()->is('admin/geofence') ? '#14422D' : '#414943' }}; font-size: 12px; font-weight: 600;">Geo-Fence Config</div>
       </a>
     </div>
 
-    <div style="padding: 24px;">
-        <div style="padding: 16px; background: #2D5A43; border-radius: 16px; display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden;">
-          <div style="color: #9FCFB2; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;">ENTERPRISE LICENSE</div>
-          <div style="color: #9FCFB2; font-size: 20px; font-weight: 600;">v2.4.0-Stable</div>
-          <div style="position: absolute; right: -20px; top: 10px; width: 70px; height: 70px; background: #9FCFB2; opacity: 0.10; border-radius: 50%;"></div>
-        </div>
-    </div>
+
   </div>
 
   <div class="main-content">
